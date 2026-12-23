@@ -14,10 +14,12 @@ from typing import Iterable
 
 def is_number(value: str) -> bool:
     try:
-        float(value)
-        return True
+        number = float(value)
     except ValueError:
         return False
+    # float() accepts "nan" and "inf", but they are not real measurements
+    # and would turn the mean, median and sd into nan.
+    return math.isfinite(number)
 
 
 def mean(nums: list[float]) -> float:
