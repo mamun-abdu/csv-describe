@@ -75,9 +75,9 @@ def describe_column(name: str, cells: list[str]) -> None:
         print(f"mode: {mode_labels(nonempty)}")
 
 
-def read_csv(path: Path) -> tuple[list[str], list[list[str]]]:
+def read_csv(path: Path, delimiter: str = ",") -> tuple[list[str], list[list[str]]]:
     with path.open(newline="", encoding="utf-8-sig") as f:
-        reader = csv.reader(f)
+        reader = csv.reader(f, delimiter=delimiter)
         try:
             header = next(reader)
         except StopIteration:
@@ -97,12 +97,23 @@ def main() -> None:
         default=20,
         help="stop after this many columns (default: 20)",
     )
+    parser.add_argument(
+        "-d",
+        "--delimiter",
+        default=",",
+        help="field delimiter, or 'tab' for tab-separated files (default: ,)",
+    )
     args = parser.parse_args()
+
+    if args.delimiter == "tab":
+        args.delimiter = "\t"
+    if len(args.delimiter) != 1:
+        parser.error("--delimiter must be a single character, or 'tab'")
 
     if not args.csv.is_file():
         raise SystemExit(f"file not found: {args.csv}")
 
-    header, rows = read_csv(args.csv)
+    header, rows = read_csv(args.csv, args.delimiter)
     width = max(len(h) for h in header) if header else 0
     print(f"{args.csv.name} — {len(rows)} data rows, {len(header)} columns")
 

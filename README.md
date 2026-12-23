@@ -13,6 +13,7 @@ Python 3. Nothing to install.
 ```bash
 python3 describe.py sample.csv
 python3 describe.py data.csv --max-cols 10
+python3 describe.py export.csv --delimiter ';'
 ```
 
 `--max-cols` stops after that many columns (default 20).
